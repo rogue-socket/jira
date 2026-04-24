@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Jira Board</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>Projects</h1>
+        <button id="newProjectBtn" class="btn btn-primary icon-only" title="New Project" aria-label="New Project">＋</button>
+      </div>
+      <button id="overviewBtn" class="sidebar-link active-link">◫ Overview</button>
+      <div id="projectList" class="project-list"></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="viewTitle">Overview</h2>
+          <span id="taskCounter" class="muted"></span>
+        </div>
+        <div class="topbar-right">
+          <button id="themeToggle" class="btn icon-only" title="Toggle Theme" aria-label="Toggle Theme">◐</button>
+          <button id="newTaskGlobalBtn" class="btn btn-primary icon-only" title="New Task" aria-label="New Task">＋</button>
+        </div>
+      </header>
+
+      <section class="filters">
+        <input id="searchInput" type="search" placeholder="Search title or description" />
+        <select id="filterType">
+          <option value="">All Types</option>
+          <option value="Task">Task</option>
+          <option value="Bug">Bug</option>
+          <option value="Feature">Feature</option>
+          <option value="Epic">Epic</option>
+        </select>
+        <select id="filterAssignee">
+          <option value="">All Assignees</option>
+        </select>
+        <select id="filterStatus">
+          <option value="">All Statuses</option>
+          <option value="To Do">To Do</option>
+          <option value="In Progress">In Progress</option>
+          <option value="In Review">In Review</option>
+          <option value="Testing">Testing</option>
+          <option value="Done">Done</option>
+        </select>
+        <label class="checkbox-label">
+          <input id="allProjectsToggle" type="checkbox" />
+          All Projects
+        </label>
+      </section>
+
+      <section id="overview" class="overview"></section>
+
+      <section id="board" class="kanban-board hidden"></section>
+    </main>
+  </div>
+
+  <div id="taskModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">✎ Task</h3>
+        <button class="icon-btn" data-close="taskModal">×</button>
+      </div>
+      <form id="taskForm" class="form-grid task-form">
+        <input type="hidden" id="taskId" />
+
+        <div class="task-form-section">
+          <h4 class="task-form-title">☰ Details</h4>
+          <div class="task-form-grid">
+            <label class="span-2">✎ Title
+              <input id="taskTitle" required />
+            </label>
+
+            <label class="span-2">☷ Description
+              <textarea id="taskDescription" rows="4"></textarea>
+            </label>
+
+            <label>◈ Project
+              <select id="taskProjectId" required></select>
+            </label>
+
+            <label>◎ Status
+              <select id="taskStatus" required>
+                <option value="To Do">To Do</option>
+                <option value="In Progress">In Progress</option>
+                <option value="In Review">In Review</option>
+                <option value="Testing">Testing</option>
+                <option value="Done">Done</option>
+              </select>
+            </label>
+
+            <label>◇ Type
+              <select id="taskType" required>
+                <option value="Task">Task</option>
+                <option value="Bug">Bug</option>
+                <option value="Feature">Feature</option>
+                <option value="Epic">Epic</option>
+              </select>
+            </label>
+
+            <label>👤 Assignee
+              <select id="taskAssignee"></select>
+            </label>
+
+            <label class="span-2"># Tags
+              <input id="taskTags" placeholder="backend, auth" />
+            </label>
+          </div>
+        </div>
+
+        <div id="taskTimestamps" class="timestamps"></div>
+
+        <div class="modal-actions task-actions">
+          <button type="button" id="deleteTaskBtn" class="btn btn-danger icon-only" title="Delete Task" aria-label="Delete Task">🗑</button>
+          <button type="submit" class="btn btn-primary icon-only" title="Save Task" aria-label="Save Task">✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="projectModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="projectModalTitle">◈ Project</h3>
+        <button class="icon-btn" data-close="projectModal">×</button>
+      </div>
+      <form id="projectForm" class="form-grid">
+        <input type="hidden" id="projectId" />
+
+        <label>Name
+          <input id="projectName" required />
+        </label>
+
+        <label>Description
+          <textarea id="projectDescription" rows="3"></textarea>
+        </label>
+
+        <input id="projectColor" type="hidden" value="#4c8dff" />
+        <details class="palette-collapse">
+          <summary>Quick Colors</summary>
+          <div id="projectColorPalette" class="color-palette"></div>
+        </details>
+
+        <label>Assignees (comma-separated)
+          <input id="projectAssignees" placeholder="Yash, Anita, Meera" />
+        </label>
+
+        <label>GitHub Repo (optional)
+          <input id="projectRepoUrl" placeholder="https://github.com/user/repo" />
+        </label>
+
+        <label>Live Demo (optional)
+          <input id="projectDemoUrl" placeholder="https://your-demo.example.com" />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" id="deleteProjectBtn" class="btn btn-danger icon-only" title="Delete Project" aria-label="Delete Project">🗑</button>
+          <button type="submit" class="btn btn-primary icon-only" title="Save Project" aria-label="Save Project">✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

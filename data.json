@@ -1,0 +1,114 @@
+{
+  "projects": [
+    {
+      "id": "proj_1777014358214_58453",
+      "name": "ForrestRun",
+      "description": "",
+      "color": "#f43f5e",
+      "assignees": [
+        "Yash"
+      ],
+      "repoUrl": "https://github.com/rogue-socket/agentic-runtime",
+      "demoUrl": "",
+      "createdDate": "2026-04-24T07:05:58.214Z"
+    },
+    {
+      "id": "proj_1777014415254_848713",
+      "name": "ClosedClaw",
+      "description": "",
+      "color": "#4c8dff",
+      "assignees": [
+        "Yash"
+      ],
+      "repoUrl": "https://github.com/rogue-socket/closed_claw",
+      "demoUrl": "",
+      "createdDate": "2026-04-24T07:06:55.254Z"
+    },
+    {
+      "id": "proj_1777014438229_68247",
+      "name": "Kayo",
+      "description": "",
+      "color": "#45b57a",
+      "assignees": [
+        "Yash"
+      ],
+      "repoUrl": "https://github.com/rogue-socket/kayo",
+      "demoUrl": "",
+      "createdDate": "2026-04-24T07:07:18.229Z"
+    },
+    {
+      "id": "proj_1777014479149_832932",
+      "name": "PAM",
+      "description": "",
+      "color": "#84cc16",
+      "assignees": [
+        "Yash"
+      ],
+      "repoUrl": "https://github.com/rogue-socket/PAM",
+      "demoUrl": "",
+      "createdDate": "2026-04-24T07:07:59.149Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_1777014644879_845513",
+      "createdDate": "2026-04-24T07:10:44.879Z",
+      "updatedDate": "2026-04-24T07:10:44.879Z",
+      "projectId": "proj_1777014479149_832932",
+      "title": "switch to relationship focused retrieval",
+      "description": "",
+      "status": "In Review",
+      "type": "Task",
+      "assignee": "Yash",
+      "tags": []
+    },
+    {
+      "id": "task_1777014671786_130850",
+      "createdDate": "2026-04-24T07:11:11.786Z",
+      "updatedDate": "2026-04-24T07:11:11.786Z",
+      "projectId": "proj_1777014438229_68247",
+      "title": "integrate PAM once ready",
+      "description": "",
+      "status": "To Do",
+      "type": "Feature",
+      "assignee": "Yash",
+      "tags": []
+    },
+    {
+      "id": "task_1777014732166_361053",
+      "createdDate": "2026-04-24T07:12:12.166Z",
+      "updatedDate": "2026-04-24T07:12:12.166Z",
+      "projectId": "proj_1777014415254_848713",
+      "title": "Features, populate board",
+      "description": "",
+      "status": "To Do",
+      "type": "Task",
+      "assignee": "Yash",
+      "tags": []
+    },
+    {
+      "id": "task_1777014748032_448296",
+      "createdDate": "2026-04-24T07:12:28.032Z",
+      "updatedDate": "2026-04-24T07:12:28.032Z",
+      "projectId": "proj_1777014358214_58453",
+      "title": "Export to LangChain code",
+      "description": "",
+      "status": "To Do",
+      "type": "Task",
+      "assignee": "Yash",
+      "tags": []
+    },
+    {
+      "id": "task_1777014760352_214230",
+      "createdDate": "2026-04-24T07:12:40.352Z",
+      "updatedDate": "2026-04-24T07:12:40.352Z",
+      "projectId": "proj_1777014358214_58453",
+      "title": "Validate claims",
+      "description": "",
+      "status": "To Do",
+      "type": "Task",
+      "assignee": "Yash",
+      "tags": []
+    }
+  ]
+}
