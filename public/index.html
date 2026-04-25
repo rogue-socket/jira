@@ -9,18 +9,23 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <h1>Projects</h1>
-        <button id="newProjectBtn" class="btn btn-primary icon-only" title="New Project" aria-label="New Project">＋</button>
+        <div style="display:flex;gap:4px;align-items:center">
+          <button id="newProjectBtn" class="btn btn-primary icon-only" title="New Project" aria-label="New Project">＋</button>
+          <button id="sidebarCollapseBtn" class="btn icon-only" title="Collapse sidebar" aria-label="Collapse sidebar">◂</button>
+        </div>
       </div>
       <button id="overviewBtn" class="sidebar-link active-link">◫ Overview</button>
       <div id="projectList" class="project-list"></div>
     </aside>
 
+    <button id="sidebarExpandBtn" class="sidebar-expand-btn" title="Expand sidebar" aria-label="Expand sidebar">▸</button>
     <main class="main-content">
       <header class="topbar">
         <div class="topbar-left">
+        <span class="version-badge" id="app-version"></span>
           <h2 id="viewTitle">Overview</h2>
           <span id="taskCounter" class="muted"></span>
         </div>
@@ -50,10 +55,10 @@
           <option value="Testing">Testing</option>
           <option value="Done">Done</option>
         </select>
-        <label class="checkbox-label">
-          <input id="allProjectsToggle" type="checkbox" />
-          All Projects
-        </label>
+        <select id="filterTag">
+          <option value="">All Tags</option>
+        </select>
+
       </section>
 
       <section id="overview" class="overview"></section>
@@ -97,12 +102,12 @@
             </label>
 
             <label>◇ Type
-              <select id="taskType" required>
-                <option value="Task">Task</option>
-                <option value="Bug">Bug</option>
-                <option value="Feature">Feature</option>
-                <option value="Epic">Epic</option>
-              </select>
+              <div id="taskType" class="type-selector">
+                <button type="button" class="type-btn active" data-type="Task"><span>📋</span> Task</button>
+                <button type="button" class="type-btn" data-type="Bug"><span>🐞</span> Bug</button>
+                <button type="button" class="type-btn" data-type="Feature"><span>✨</span> Feature</button>
+                <button type="button" class="type-btn" data-type="Epic"><span>🚀</span> Epic</button>
+              </div>
             </label>
 
             <label>👤 Assignees
@@ -110,7 +115,8 @@
             </label>
 
             <label class="span-2"># Tags
-              <input id="taskTags" placeholder="backend, auth" />
+              <div id="taskTagsCheckboxes" class="tag-checkboxes"></div>
+              <input id="taskTags" placeholder="Add new tags (comma-separated)" />
             </label>
           </div>
         </div>
@@ -118,6 +124,7 @@
         <div id="taskTimestamps" class="timestamps"></div>
 
         <div class="modal-actions task-actions">
+          <button type="button" id="archiveTaskBtn" class="btn icon-only" title="Archive Task" aria-label="Archive Task" style="color:var(--muted)">&#x1F4E5;</button>
           <button type="button" id="deleteTaskBtn" class="btn btn-danger icon-only" title="Delete Task" aria-label="Delete Task">🗑</button>
           <button type="submit" class="btn btn-primary icon-only" title="Save Task" aria-label="Save Task">✓</button>
         </div>
@@ -169,5 +176,6 @@
   </div>
 
   <script src="app.js"></script>
+<script>document.getElementById('app-version').textContent = 'v2.7.8';</script>
 </body>
 </html>
