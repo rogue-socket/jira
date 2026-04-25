@@ -41,6 +41,10 @@ body {
   display: grid;
   grid-template-columns: 280px 1fr;
   min-height: 100vh;
+  transition: grid-template-columns .25s ease;
+}
+.app-shell.sidebar-collapsed {
+  grid-template-columns: 0px 1fr;
 }
 
 .sidebar {
@@ -666,3 +670,199 @@ html[data-theme="light"] .card[data-type="Epic"] .type-badge {
   border-color: rgba(217, 119, 6, 0.4);
   color: #b45309;
 }
+
+
+/* ── Archive ────────────────────────────────────────────────────────── */
+.archive-btn {
+  background: none; border: none; cursor: pointer;
+  font-size: 13px; color: var(--muted); padding: 2px 4px;
+  opacity: 0.6; transition: opacity .15s;
+}
+.archive-btn:hover { opacity: 1; color: var(--accent); }
+.project-item-header .archive-btn { font-size: 14px; }
+
+/* ── Archive drawer (bottom of board) ────────────────────────────────── */
+.archive-drawer {
+  position: sticky; bottom: 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  z-index: 10;
+  margin: 0 -18px; /* counteract main-content padding */
+  width: calc(100% + 36px);
+}
+.archive-toggle {
+  width: 100%; background: var(--panel); border: none;
+  color: var(--muted); font-size: 13px; font-weight: 600;
+  padding: 12px 24px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  transition: color .15s, background .15s;
+}
+.archive-toggle:hover { color: var(--text); background: var(--panel-2); }
+.archive-toggle .archive-arrow {
+  transition: transform .2s; display: inline-block; font-size: 10px;
+}
+.archive-drawer.open .archive-toggle .archive-arrow { transform: rotate(90deg); }
+.archive-toggle .archive-count {
+  font-size: 11px; background: var(--border); color: var(--muted);
+  border-radius: 999px; padding: 1px 7px; min-width: 18px; text-align: center;
+}
+.archive-body {
+  display: none; padding: 12px 24px 16px;
+  max-height: 40vh; overflow-y: auto;
+  background: var(--bg);
+}
+.archive-drawer.open .archive-body { display: block; }
+.archive-list {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.archive-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 16px;
+  transition: border-color .15s;
+  color: var(--text);
+}
+.archive-item:hover { border-color: var(--accent); }
+.archive-item .ai-color {
+  width: 4px; height: 36px; border-radius: 4px; flex-shrink: 0;
+}
+.archive-item .ai-body { flex: 1; min-width: 0; }
+.archive-item .ai-title {
+  font-weight: 600; font-size: 14px; color: var(--text);
+  text-decoration: line-through; opacity: 0.7;
+}
+.archive-item .ai-meta {
+  font-size: 12px; color: var(--muted); margin-top: 2px;
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.archive-item .ai-meta .badge { font-size: 11px; }
+.archive-item .restore-btn {
+  background: var(--accent); color: #fff; border: none;
+  border-radius: 8px; padding: 6px 14px; font-size: 12px;
+  font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: filter .15s;
+}
+.archive-item .restore-btn:hover { filter: brightness(1.1); }
+.archive-item .delete-btn {
+  background: none; color: var(--muted); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px;
+  cursor: pointer; transition: all .15s;
+}
+.archive-item .delete-btn:hover { color: #ef4444; border-color: #ef4444; }
+.archive-empty {
+  text-align: center; color: var(--muted); padding: 24px 0;
+  font-size: 13px;
+}
+
+.card .card-archive-btn {
+  position: absolute; top: 6px; right: 6px;
+  background: none; border: none; cursor: pointer;
+  font-size: 14px; color: var(--muted); opacity: 0;
+  transition: opacity .15s;
+  padding: 2px 4px; line-height: 1;
+}
+.card:hover .card-archive-btn { opacity: 0.6; }
+.card .card-archive-btn:hover { opacity: 1; color: var(--accent); }
+.card { position: relative; }
+
+
+
+/* ── Done column: strikethrough ─────────────────────────────────────── */
+.column[data-status="Done"] .card-title {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+
+/* ── Tag checkboxes ─────────────────────────────────────────────────── */
+.tag-checkboxes {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 6px;
+}
+.tag-checkboxes:empty { display: none; }
+.tag-checkboxes label {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 500;
+  padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--text);
+  cursor: pointer; transition: all .15s;
+  user-select: none;
+}
+.tag-checkboxes label:hover { border-color: var(--accent); }
+.tag-checkboxes label.checked {
+  background: var(--accent); color: #fff;
+  border-color: var(--accent);
+}
+.tag-checkboxes label input { display: none; }
+
+
+/* ── Tag chips on cards ─────────────────────────────────────────────── */
+.card-tags {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  margin-top: 4px;
+}
+.tag-chip {
+  font-size: 10px; font-weight: 600;
+  padding: 1px 8px; border-radius: 999px;
+  background: var(--border); color: var(--muted);
+  letter-spacing: 0.3px;
+}
+.tag-chip.active-filter {
+  background: var(--accent); color: #fff;
+}
+
+/* ── Completed timestamp on cards ───────────────────────────────────── */
+.card-completed {
+  font-size: 10px; color: var(--muted); margin-bottom: 4px;
+}
+
+/* ── Collapsible sidebar ────────────────────────────────────────────── */
+.sidebar {
+  transition: transform .25s ease, opacity .25s ease;
+  overflow: hidden;
+}
+.app-shell.sidebar-collapsed .sidebar {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sidebar-expand-btn {
+  display: none;
+  position: fixed; top: 16px; left: 0; z-index: 20;
+  background: var(--panel); border: 1px solid var(--border);
+  border-left: none; border-radius: 0 8px 8px 0;
+  padding: 8px 6px; cursor: pointer;
+  color: var(--muted); font-size: 16px; line-height: 1;
+  transition: color .15s, background .15s;
+}
+.sidebar-expand-btn:hover { color: var(--text); background: var(--panel-2); }
+.app-shell.sidebar-collapsed + .sidebar-expand-btn,
+.sidebar-collapsed .sidebar-expand-btn { display: block; }
+
+#sidebarCollapseBtn { font-size: 14px; }
+
+.project-links { display: flex; gap: 6px; align-items: center; }
+.project-links a { color: var(--muted); transition: color .15s; display: inline-flex; }
+.project-links a:hover { color: var(--accent); }
+
+/* ── Type selector buttons ──────────────────────────────────────────── */
+.type-selector {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;
+}
+.type-btn {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 4px; border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--muted);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+  white-space: nowrap;
+}
+.type-btn:hover { border-color: var(--accent); color: var(--text); }
+.type-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.type-btn span { font-size: 14px; }
