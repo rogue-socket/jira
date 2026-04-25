@@ -23,12 +23,12 @@ const state = {
   data: { projects: [], tasks: [] },
   selectedProjectId: null,
   currentView: 'overview',
-  showAllProjects: false,
   filters: {
     search: '',
     type: '',
     assignee: '',
-    status: ''
+    status: '',
+    tag: ''
   }
 };
 
@@ -43,11 +43,11 @@ const els = {
   mainContent: document.querySelector('.main-content'),
   overview: document.getElementById('overview'),
   themeToggle: document.getElementById('themeToggle'),
-  allProjectsToggle: document.getElementById('allProjectsToggle'),
   searchInput: document.getElementById('searchInput'),
   filterType: document.getElementById('filterType'),
   filterAssignee: document.getElementById('filterAssignee'),
   filterStatus: document.getElementById('filterStatus'),
+  filterTag: document.getElementById('filterTag'),
   taskModal: document.getElementById('taskModal'),
   taskForm: document.getElementById('taskForm'),
   taskModalTitle: document.getElementById('taskModalTitle'),
@@ -59,6 +59,7 @@ const els = {
   taskStatus: document.getElementById('taskStatus'),
   taskType: document.getElementById('taskType'),
   taskAssignees: document.getElementById('taskAssignees'),
+  taskTagsCheckboxes: document.getElementById('taskTagsCheckboxes'),
   taskTags: document.getElementById('taskTags'),
   taskTimestamps: document.getElementById('taskTimestamps'),
   projectModal: document.getElementById('projectModal'),
@@ -72,7 +73,8 @@ const els = {
   projectAssignees: document.getElementById('projectAssignees'),
   projectRepoUrl: document.getElementById('projectRepoUrl'),
   projectDemoUrl: document.getElementById('projectDemoUrl'),
-  projectColorPalette: document.getElementById('projectColorPalette')
+  projectColorPalette: document.getElementById('projectColorPalette'),
+  archiveTaskBtn: document.getElementById('archiveTaskBtn')
 };
 
 function nowIso() {
@@ -100,7 +102,7 @@ function getSelectedProject() {
 }
 
 function getTaskCountByProject(projectId) {
-  return state.data.tasks.filter((t) => t.projectId === projectId).length;
+  return state.data.tasks.filter((t) => t.projectId === projectId && !t.archived).length;
 }
 
 function getProjectById(projectId) {
@@ -132,7 +134,8 @@ function normalizeData(payload) {
     delete copy.assignee;
     return {
       ...copy,
-      tags: Array.isArray(copy.tags) ? copy.tags : []
+      tags: Array.isArray(copy.tags) ? copy.tags : [],
+      archived: copy.archived || false
     };
   });
 
@@ -174,9 +177,6 @@ function escapeHtml(value) {
 }
 
 function getScopedAssignees() {
-  if (state.showAllProjects) {
-    return [...new Set(state.data.projects.flatMap((p) => p.assignees || []))].sort();
-  }
   const selected = getSelectedProject();
   return [...new Set(selected?.assignees || [])].sort();
 }
@@ -194,7 +194,7 @@ function refreshThemeIcon() {
 }
 
 function applyProjectVisualIdentity(selectedProject) {
-  const isProjectBoard = state.currentView === 'board' && !state.showAllProjects && selectedProject;
+  const isProjectBoard = state.currentView === 'board' && selectedProject;
   const accent = isProjectBoard ? (selectedProject.color || DEFAULT_ACCENT) : DEFAULT_ACCENT;
   els.mainContent.style.setProperty('--project-accent', accent);
   els.mainContent.classList.toggle('project-themed', Boolean(isProjectBoard));
@@ -223,9 +223,7 @@ function renderProjectColorPalette(selectedColor = '#4c8dff') {
 function getBoardTasks() {
   let base = [];
 
-  if (state.showAllProjects) {
-    base = [...state.data.tasks];
-  } else if (state.selectedProjectId) {
+  if (state.selectedProjectId) {
     base = state.data.tasks.filter((t) => t.projectId === state.selectedProjectId);
   } else {
     base = [...state.data.tasks];
@@ -234,6 +232,7 @@ function getBoardTasks() {
   const search = state.filters.search.toLowerCase().trim();
 
   return base
+    .filter((t) => !t.archived)
     .filter((t) => {
       if (!search) return true;
       const hay = `${t.title || ''} ${t.description || ''}`.toLowerCase();
@@ -241,7 +240,8 @@ function getBoardTasks() {
     })
     .filter((t) => !state.filters.type || t.type === state.filters.type)
     .filter((t) => !state.filters.assignee || (t.assignees || []).some((a) => a.toLowerCase() === state.filters.assignee.toLowerCase()))
-    .filter((t) => !state.filters.status || t.status === state.filters.status);
+    .filter((t) => !state.filters.status || t.status === state.filters.status)
+    .filter((t) => !state.filters.tag || (t.tags || []).includes(state.filters.tag));
 }
 
 function fillAssigneeFilter() {
@@ -261,6 +261,38 @@ function fillAssigneeFilter() {
   } else {
     state.filters.assignee = '';
     els.filterAssignee.value = '';
+  }
+}
+
+function fillTagFilter() {
+  const currentTag = state.filters.tag;
+  let tasks;
+  if (state.selectedProjectId) {
+    tasks = state.data.tasks.filter((t) => t.projectId === state.selectedProjectId && !t.archived);
+  } else {
+    tasks = state.data.tasks.filter((t) => !t.archived);
+  }
+
+  const tagSet = new Set();
+  tasks.forEach((t) => {
+    if (Array.isArray(t.tags)) t.tags.forEach((tag) => { if (tag) tagSet.add(tag); });
+  });
+  const tags = [...tagSet].sort((a, b) => a.localeCompare(b));
+
+  els.filterTag.innerHTML = '<option value="">All Tags</option>';
+  tags.forEach((tag) => {
+    const count = tasks.filter((t) => (t.tags || []).includes(tag)).length;
+    const option = document.createElement('option');
+    option.value = tag;
+    option.textContent = `${tag} (${count})`;
+    els.filterTag.appendChild(option);
+  });
+
+  if (tags.includes(currentTag)) {
+    els.filterTag.value = currentTag;
+  } else {
+    state.filters.tag = '';
+    els.filterTag.value = '';
   }
 }
 
@@ -316,7 +348,7 @@ function renderProjectSidebar() {
 
   state.data.projects.forEach((project) => {
     const button = document.createElement('div');
-    button.className = `project-item ${state.selectedProjectId === project.id && state.currentView === 'board' && !state.showAllProjects ? 'active-link' : ''}`;
+    button.className = `project-item ${state.selectedProjectId === project.id && state.currentView === 'board' ? 'active-link' : ''}`;
     button.dataset.projectId = project.id;
     button.setAttribute('role', 'button');
     button.setAttribute('tabindex', '0');
@@ -331,16 +363,14 @@ function renderProjectSidebar() {
       </div>
       <small>${escapeHtml(project.description || '')}</small>
       <small class="project-links">
-        ${project.repoUrl ? `<a href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer" data-project-link="1" title="Repository">⎇</a>` : ''}
-        ${project.demoUrl ? `<a href="${escapeHtml(project.demoUrl)}" target="_blank" rel="noopener noreferrer" data-project-link="1" title="Live Demo">↗</a>` : ''}
+        ${project.repoUrl ? `<a href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer" data-project-link="1" title="Repository"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 010-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9zm10.5-1h-8a1 1 0 00-1 1v6.708A2.486 2.486 0 014.5 9h8V1.5zM5 12.25v3.25a.25.25 0 00.4.2l1.45-1.087a.25.25 0 01.3 0L8.6 15.7a.25.25 0 00.4-.2v-3.25a.25.25 0 00-.25-.25h-3.5a.25.25 0 00-.25.25z"/></svg></a>` : ''}
+        ${project.demoUrl ? `<a href="${escapeHtml(project.demoUrl)}" target="_blank" rel="noopener noreferrer" data-project-link="1" title="Live Demo"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 2A1.75 1.75 0 002 3.75v8.5c0 .966.784 1.75 1.75 1.75h8.5A1.75 1.75 0 0014 12.25v-3.5a.75.75 0 00-1.5 0v3.5a.25.25 0 01-.25.25h-8.5a.25.25 0 01-.25-.25v-8.5a.25.25 0 01.25-.25h3.5a.75.75 0 000-1.5h-3.5z"/><path d="M10 1a.75.75 0 000 1.5h2.44L7.22 7.72a.75.75 0 001.06 1.06l5.22-5.22V6a.75.75 0 001.5 0V1.75a.75.75 0 00-.75-.75H10z"/></svg></a>` : ''}
       </small>
     `;
 
     const activate = () => {
       state.selectedProjectId = project.id;
       state.currentView = 'board';
-      state.showAllProjects = false;
-      els.allProjectsToggle.checked = false;
       render();
     };
 
@@ -369,21 +399,22 @@ function renderProjectSidebar() {
     els.projectList.appendChild(button);
   });
 
-  els.overviewBtn.classList.toggle('active-link', state.currentView === 'overview' && !state.showAllProjects);
+  els.overviewBtn.classList.toggle('active-link', state.currentView === 'overview');
 }
 
 function renderOverview() {
+  const activeTasks = state.data.tasks.filter((t) => !t.archived);
   const totals = STATUS_ORDER.reduce((acc, status) => {
-    acc[status] = state.data.tasks.filter((t) => t.status === status).length;
+    acc[status] = activeTasks.filter((t) => t.status === status).length;
     return acc;
   }, {});
 
-  const recent = [...state.data.tasks]
+  const recent = [...activeTasks]
     .sort((a, b) => new Date(b.updatedDate || b.createdDate) - new Date(a.updatedDate || a.createdDate))
     .slice(0, 8);
 
   const rows = state.data.projects.map((project) => {
-    const projectTasks = state.data.tasks.filter((t) => t.projectId === project.id);
+    const projectTasks = activeTasks.filter((t) => t.projectId === project.id);
     const byStatus = STATUS_ORDER.map((s) => projectTasks.filter((t) => t.status === s).length);
     return `
       <tr>
@@ -440,15 +471,17 @@ function taskCardMarkup(task) {
   const icon = TYPE_ICONS[task.type] || '•';
   const project = getProjectById(task.projectId);
   const projectColor = project?.color || DEFAULT_ACCENT;
-  const showProjectChip = state.showAllProjects;
   return `
     <article class="card" draggable="true" data-task-id="${escapeHtml(task.id)}" data-type="${escapeHtml(task.type || 'Task')}" style="border-left: 4px solid ${escapeHtml(projectColor)};">
+      <button class="card-archive-btn" data-archive-task="${escapeHtml(task.id)}" title="Archive">&#x1F4E5;</button>
       <div class="card-title">${escapeHtml(task.title)}</div>
+      ${task.completedDate ? '<div class="card-completed">' + shortDate(task.completedDate) + '</div>' : ''}
       <div class="card-meta">
         <span class="badge type-badge">${escapeHtml(icon)} ${escapeHtml(task.type || 'Task')}</span>
         <span>${(task.assignees || []).length > 0 ? task.assignees.map((a) => '<span class="assignee-chip">@' + escapeHtml(a) + '</span>').join(' ') : '<span class="assignee-chip">Unassigned</span>'}</span>
-        ${showProjectChip ? `<span class="project-chip" style="--chip-color:${escapeHtml(projectColor)};">${escapeHtml(project?.name || 'Project')}</span>` : ''}
+        
       </div>
+      ${(task.tags || []).length > 0 ? `<div class="card-tags">${task.tags.map((tag) => `<span class="tag-chip${state.filters.tag === tag ? ' active-filter' : ''}">${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
     </article>
   `;
 }
@@ -471,6 +504,14 @@ function renderBoard() {
 
   els.board.querySelectorAll('[data-add-status]').forEach((button) => {
     button.addEventListener('click', () => openTaskModal(null, button.dataset.addStatus));
+  });
+
+  // Archive buttons on cards
+  els.board.querySelectorAll('.card-archive-btn').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await archiveTask(btn.dataset.archiveTask);
+    });
   });
 
   els.board.querySelectorAll('.card').forEach((cardEl) => {
@@ -500,6 +541,7 @@ function renderBoard() {
       await moveTask(taskId, nextStatus);
     });
   });
+
 }
 
 async function moveTask(taskId, nextStatus) {
@@ -507,6 +549,11 @@ async function moveTask(taskId, nextStatus) {
   if (!task || task.status === nextStatus) return;
   task.status = nextStatus;
   task.updatedDate = nowIso();
+  if (nextStatus === 'Done') {
+    task.completedDate = nowIso();
+  } else {
+    delete task.completedDate;
+  }
 
   try {
     await saveAndRender();
@@ -517,10 +564,49 @@ async function moveTask(taskId, nextStatus) {
 
 function openModal(modal) {
   modal.classList.remove('hidden');
+  // Auto-focus title if it's the task modal
+  if (modal === els.taskModal) {
+    setTimeout(() => els.taskTitle.focus(), 50);
+  }
 }
 
 function closeModal(modal) {
   modal.classList.add('hidden');
+}
+
+function getAllKnownTags(projectId) {
+  const tagSet = new Set();
+  state.data.tasks.forEach((t) => {
+    if (projectId && t.projectId !== projectId) return;
+    if (Array.isArray(t.tags)) t.tags.forEach((tag) => { if (tag) tagSet.add(tag); });
+  });
+  return [...tagSet].sort((a, b) => a.localeCompare(b));
+}
+
+function renderTagCheckboxes(selectedTags = [], projectId = null) {
+  const known = getAllKnownTags(projectId);
+  els.taskTagsCheckboxes.innerHTML = '';
+  known.forEach((tag) => {
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = tag;
+    cb.checked = selectedTags.includes(tag);
+    if (cb.checked) label.classList.add('checked');
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(tag));
+    cb.addEventListener('change', () => {
+      label.classList.toggle('checked', cb.checked);
+    });
+    els.taskTagsCheckboxes.appendChild(label);
+  });
+}
+
+function getSelectedTags() {
+  // Combine checked checkboxes + new tags from input
+  const checked = [...els.taskTagsCheckboxes.querySelectorAll('input:checked')].map((cb) => cb.value);
+  const newTags = els.taskTags.value.split(',').map((v) => v.trim()).filter(Boolean);
+  return [...new Set([...checked, ...newTags])];
 }
 
 function openTaskModal(taskId = null, defaultStatus = 'To Do') {
@@ -534,22 +620,27 @@ function openTaskModal(taskId = null, defaultStatus = 'To Do') {
     els.taskTitle.value = task.title || '';
     els.taskDescription.value = task.description || '';
     els.taskStatus.value = task.status || 'To Do';
-    els.taskType.value = task.type || 'Task';
-    els.taskTags.value = Array.isArray(task.tags) ? task.tags.join(', ') : '';
-    els.taskTimestamps.innerHTML = `Created: ${shortDate(task.createdDate)}<br/>Updated: ${shortDate(task.updatedDate)}`;
+    setTaskType(task.type || 'Task');
+    const taskTagList = Array.isArray(task.tags) ? task.tags : [];
+    renderTagCheckboxes(taskTagList, task.projectId);
+    els.taskTags.value = '';
+    els.taskTimestamps.innerHTML = `Created: ${shortDate(task.createdDate)}<br/>Updated: ${shortDate(task.updatedDate)}${task.completedDate ? '<br/>Completed: ' + shortDate(task.completedDate) : ''}`;
     fillTaskAssigneeCheckboxes(task.projectId, task.assignees || []);
     els.deleteTaskBtn.classList.remove('hidden');
+    els.archiveTaskBtn.classList.remove('hidden');
   } else {
     els.taskModalTitle.textContent = '＋ Task';
     els.taskId.value = '';
     els.taskTitle.value = '';
     els.taskDescription.value = '';
     els.taskStatus.value = defaultStatus;
-    els.taskType.value = 'Task';
+    setTaskType('Task');
+    renderTagCheckboxes([], els.taskProjectId.value || state.selectedProjectId || '');
     els.taskTags.value = '';
     els.taskTimestamps.textContent = 'New task will get timestamps on save.';
     fillTaskAssigneeCheckboxes(els.taskProjectId.value || state.selectedProjectId || '', [...DEFAULT_ASSIGNEES]);
     els.deleteTaskBtn.classList.add('hidden');
+    els.archiveTaskBtn.classList.add('hidden');
   }
 
   if (!els.taskProjectId.value) {
@@ -574,9 +665,9 @@ async function handleTaskSubmit(event) {
     title: els.taskTitle.value.trim(),
     description: els.taskDescription.value.trim(),
     status: els.taskStatus.value,
-    type: els.taskType.value,
+    type: getTaskType(),
     assignees: getSelectedTaskAssignees(),
-    tags: els.taskTags.value.split(',').map((v) => v.trim()).filter(Boolean)
+    tags: getSelectedTags()
   };
 
   if (!payload.projectId || !payload.title) {
@@ -590,6 +681,11 @@ async function handleTaskSubmit(event) {
     const task = state.data.tasks.find((t) => t.id === id);
     if (!task) return;
     Object.assign(task, payload, { updatedDate: timestamp });
+    if (payload.status === 'Done' && !task.completedDate) {
+      task.completedDate = timestamp;
+    } else if (payload.status !== 'Done') {
+      delete task.completedDate;
+    }
   } else {
     state.data.tasks.push({
       id: generateId('task'),
@@ -605,6 +701,13 @@ async function handleTaskSubmit(event) {
   } catch (error) {
     alert(error.message);
   }
+}
+
+async function handleTaskArchive() {
+  const id = els.taskId.value;
+  if (!id) return;
+  await archiveTask(id);
+  closeModal(els.taskModal);
 }
 
 async function handleTaskDelete() {
@@ -688,8 +791,6 @@ async function handleProjectSubmit(event) {
     state.data.projects.push(newProject);
     state.selectedProjectId = newProject.id;
     state.currentView = 'board';
-    state.showAllProjects = false;
-    els.allProjectsToggle.checked = false;
   }
 
   try {
@@ -724,36 +825,214 @@ async function handleProjectDelete() {
   }
 }
 
+async function archiveTask(taskId) {
+  const task = state.data.tasks.find((t) => t.id === taskId);
+  if (!task) return;
+  task.archived = true;
+  task.archivedDate = nowIso();
+  task.updatedDate = nowIso();
+  try {
+    await saveAndRender();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function restoreTask(taskId) {
+  const task = state.data.tasks.find((t) => t.id === taskId);
+  if (!task) return;
+  task.archived = false;
+  delete task.archivedDate;
+  task.updatedDate = nowIso();
+  try {
+    await saveAndRender();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function deleteArchivedTask(taskId) {
+  if (!window.confirm('Permanently delete this task?')) return;
+  state.data.tasks = state.data.tasks.filter((t) => t.id !== taskId);
+  try {
+    await saveAndRender();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function renderArchiveDrawer() {
+  // Determine which project(s) to show archive for
+  let projectId = null;
+  let projectColor = DEFAULT_ACCENT;
+
+  if (state.selectedProjectId) {
+    projectId = state.selectedProjectId;
+    const p = getProjectById(projectId);
+    if (p) projectColor = p.color || DEFAULT_ACCENT;
+  }
+
+  const archived = state.data.tasks
+    .filter((t) => t.archived && (projectId ? t.projectId === projectId : true))
+    .sort((a, b) => new Date(b.archivedDate || b.updatedDate) - new Date(a.archivedDate || a.updatedDate));
+
+  if (archived.length === 0) return; // Don't show drawer if no archived tasks
+
+  const isOpen = state._archiveOpen ? 'open' : '';
+
+  const drawer = document.createElement('div');
+  drawer.className = `archive-drawer ${isOpen}`;
+  drawer.innerHTML = `
+    <button class="archive-toggle">
+      <span class="archive-arrow">&#x25B6;</span>
+      Archive
+      <span class="archive-count">${archived.length}</span>
+    </button>
+    <div class="archive-body">
+      <div class="archive-list">
+        ${archived.map((task) => {
+          const tp = getProjectById(task.projectId);
+          const tc = tp?.color || DEFAULT_ACCENT;
+          return `
+          <div class="archive-item">
+            <div class="ai-color" style="background:${escapeHtml(tc)}"></div>
+            <div class="ai-body">
+              <div class="ai-title">${escapeHtml(task.title)}</div>
+              <div class="ai-meta">
+                <span class="badge type-badge">${TYPE_ICONS[task.type] || '•'} ${escapeHtml(task.type || 'Task')}</span>
+                <span>${(task.assignees || []).map((a) => '@' + escapeHtml(a)).join(', ') || 'Unassigned'}</span>
+                ${false ? `<span class="project-chip" style="--chip-color:${escapeHtml(tc)};">${escapeHtml(tp.name)}</span>` : ''}
+                <span>Archived: ${shortDate(task.archivedDate || task.updatedDate)}</span>
+              </div>
+            </div>
+            <button class="restore-btn" data-restore-task="${escapeHtml(task.id)}">Restore</button>
+            <button class="delete-btn" data-delete-archived="${escapeHtml(task.id)}" title="Delete permanently">&#x1F5D1;</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  drawer.querySelector('.archive-toggle').addEventListener('click', () => {
+    state._archiveOpen = !state._archiveOpen;
+    drawer.classList.toggle('open');
+  });
+
+  drawer.querySelectorAll('[data-restore-task]').forEach((btn) => {
+    btn.addEventListener('click', () => restoreTask(btn.dataset.restoreTask));
+  });
+  drawer.querySelectorAll('[data-delete-archived]').forEach((btn) => {
+    btn.addEventListener('click', () => deleteArchivedTask(btn.dataset.deleteArchived));
+  });
+
+  els.mainContent.appendChild(drawer);
+}
+
 function render() {
   fillAssigneeFilter();
+  fillTagFilter();
   renderProjectSidebar();
 
   const selectedProject = getSelectedProject();
   applyProjectVisualIdentity(selectedProject);
   const tasksForCounter = getBoardTasks();
 
-  if (state.currentView === 'overview' && !state.showAllProjects) {
+  if (state.currentView === 'overview') {
     els.viewTitle.textContent = '◫ Overview';
-    els.taskCounter.textContent = `${state.data.tasks.length} total task(s)`;
+    els.taskCounter.textContent = `${state.data.tasks.filter((t) => !t.archived).length} total task(s)`;
     els.overview.classList.remove('hidden');
     els.board.classList.add('hidden');
+    // Remove archive drawer in overview
+    const oldDrawer2 = els.mainContent.querySelector('.archive-drawer');
+    if (oldDrawer2) oldDrawer2.remove();
     renderOverview();
     return;
   }
 
-  const title = state.showAllProjects ? 'All Projects Board' : (selectedProject ? selectedProject.name : 'Board');
+  const title = selectedProject ? selectedProject.name : 'Board';
   els.viewTitle.textContent = title;
   els.taskCounter.textContent = `${tasksForCounter.length} task(s) shown`;
   els.overview.classList.add('hidden');
   els.board.classList.remove('hidden');
   renderBoard();
+
+  // Remove old archive drawer and re-render
+  const oldDrawer = els.mainContent.querySelector('.archive-drawer');
+  if (oldDrawer) oldDrawer.remove();
+  renderArchiveDrawer();
+}
+
+/* ── Browser history ──────────────────────────────────────────────────── */
+let _skipPush = false;
+
+function viewState() {
+  return {
+    currentView: state.currentView,
+    selectedProjectId: state.selectedProjectId,
+  };
+}
+
+function pushView() {
+  if (_skipPush) return;
+  history.pushState(viewState(), '');
+}
+
+function restoreView(vs) {
+  if (!vs) return;
+  _skipPush = true;
+  state.currentView = vs.currentView || 'overview';
+  state.selectedProjectId = vs.selectedProjectId || null;
+  render();
+  _skipPush = false;
+}
+
+window.addEventListener('popstate', (e) => {
+  if (e.state) {
+    restoreView(e.state);
+  } else {
+    // No state = initial page load state
+    _skipPush = true;
+    state.currentView = 'overview';
+    state.selectedProjectId = null;
+    render();
+    _skipPush = false;
+  }
+});
+
+function setTaskType(type) {
+  document.querySelectorAll('#taskType .type-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.type === type);
+  });
+}
+
+function getTaskType() {
+  const active = document.querySelector('#taskType .type-btn.active');
+  return active ? active.dataset.type : 'Task';
 }
 
 function wireEvents() {
+  // Type selector buttons
+  document.querySelectorAll('#taskType .type-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setTaskType(btn.dataset.type));
+  });
+
+  // Sidebar collapse/expand
+  const shell = document.querySelector('.app-shell');
+  const collapseBtn = document.getElementById('sidebarCollapseBtn');
+  const expandBtn = document.getElementById('sidebarExpandBtn');
+
+  collapseBtn.addEventListener('click', () => {
+    shell.classList.add('sidebar-collapsed');
+    expandBtn.style.display = 'block';
+  });
+  expandBtn.addEventListener('click', () => {
+    shell.classList.remove('sidebar-collapsed');
+    expandBtn.style.display = 'none';
+  });
+
   els.overviewBtn.addEventListener('click', () => {
     state.currentView = 'overview';
-    state.showAllProjects = false;
-    els.allProjectsToggle.checked = false;
+    pushView();
     render();
   });
 
@@ -769,10 +1048,14 @@ function wireEvents() {
 
   els.taskProjectId.addEventListener('change', () => {
     fillTaskAssigneeCheckboxes(els.taskProjectId.value, [...DEFAULT_ASSIGNEES]);
+    // Re-render tag checkboxes scoped to new project, preserving current selections
+    const currentChecked = [...els.taskTagsCheckboxes.querySelectorAll('input:checked')].map((cb) => cb.value);
+    renderTagCheckboxes(currentChecked, els.taskProjectId.value);
   });
 
   els.taskForm.addEventListener('submit', handleTaskSubmit);
   els.deleteTaskBtn.addEventListener('click', handleTaskDelete);
+  els.archiveTaskBtn.addEventListener('click', handleTaskArchive);
 
   els.projectForm.addEventListener('submit', handleProjectSubmit);
   els.deleteProjectBtn.addEventListener('click', handleProjectDelete);
@@ -797,11 +1080,8 @@ function wireEvents() {
     render();
   });
 
-  els.allProjectsToggle.addEventListener('change', (event) => {
-    state.showAllProjects = event.target.checked;
-    if (state.showAllProjects) {
-      state.currentView = 'board';
-    }
+  els.filterTag.addEventListener('change', (event) => {
+    state.filters.tag = event.target.value;
     render();
   });
 
@@ -844,6 +1124,8 @@ async function bootstrap() {
     state.selectedProjectId = state.data.projects[0].id;
   }
 
+  // Set initial history state
+  history.replaceState(viewState(), '');
   render();
 }
 
