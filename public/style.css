@@ -300,6 +300,7 @@ body {
   background: rgba(90, 164, 255, 0.15);
   border-color: rgba(90, 164, 255, 0.5);
   color: #a6ceff;
+  font-weight: 500;
 }
 
 .main-content.project-themed .type-badge {
@@ -602,4 +603,66 @@ body {
   background: rgba(90, 164, 255, 0.12);
   border: 1px solid rgba(90, 164, 255, 0.3);
   color: var(--muted);
+}
+
+/* ── Type-specific card visuals ── */
+:root {
+  --type-task: #5aa4ff;
+  --type-bug: #e25555;
+  --type-feature: #a855f7;
+  --type-epic: #f59e0b;
+}
+
+.card[data-type="Task"]    { border-top: 2px solid var(--type-task); }
+.card[data-type="Bug"]     { border-top: 2px solid var(--type-bug); }
+.card[data-type="Feature"] { border-top: 2px solid var(--type-feature); }
+.card[data-type="Epic"]    { border-top: 2px solid var(--type-epic); }
+
+.card[data-type="Task"] .type-badge {
+  background: rgba(90, 164, 255, 0.15);
+  border-color: rgba(90, 164, 255, 0.5);
+  color: #7dbdff;
+}
+
+.card[data-type="Bug"] .type-badge {
+  background: rgba(226, 85, 85, 0.15);
+  border-color: rgba(226, 85, 85, 0.5);
+  color: #f09090;
+}
+
+.card[data-type="Feature"] .type-badge {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(168, 85, 247, 0.5);
+  color: #c9a0fa;
+}
+
+.card[data-type="Epic"] .type-badge {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #fbc55a;
+}
+
+/* Light theme overrides */
+html[data-theme="light"] .card[data-type="Task"] .type-badge {
+  background: rgba(37, 105, 216, 0.1);
+  border-color: rgba(37, 105, 216, 0.4);
+  color: #2569d8;
+}
+
+html[data-theme="light"] .card[data-type="Bug"] .type-badge {
+  background: rgba(196, 61, 61, 0.1);
+  border-color: rgba(196, 61, 61, 0.4);
+  color: #c43d3d;
+}
+
+html[data-theme="light"] .card[data-type="Feature"] .type-badge {
+  background: rgba(139, 52, 214, 0.1);
+  border-color: rgba(139, 52, 214, 0.4);
+  color: #7c3aed;
+}
+
+html[data-theme="light"] .card[data-type="Epic"] .type-badge {
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.4);
+  color: #b45309;
 }

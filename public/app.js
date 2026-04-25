@@ -442,7 +442,7 @@ function taskCardMarkup(task) {
   const projectColor = project?.color || DEFAULT_ACCENT;
   const showProjectChip = state.showAllProjects;
   return `
-    <article class="card" draggable="true" data-task-id="${escapeHtml(task.id)}" style="border-left: 4px solid ${escapeHtml(projectColor)};">
+    <article class="card" draggable="true" data-task-id="${escapeHtml(task.id)}" data-type="${escapeHtml(task.type || 'Task')}" style="border-left: 4px solid ${escapeHtml(projectColor)};">
       <div class="card-title">${escapeHtml(task.title)}</div>
       <div class="card-meta">
         <span class="badge type-badge">${escapeHtml(icon)} ${escapeHtml(task.type || 'Task')}</span>
