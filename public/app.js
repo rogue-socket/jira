@@ -12,7 +12,7 @@ const PROJECT_COLORS = [
   '#22c55e', '#ec4899', '#0ea5e9', '#6366f1', '#d946ef'
 ];
 const DEFAULT_ACCENT = '#5aa4ff';
-const DEFAULT_ASSIGNEE = 'Yash';
+const DEFAULT_ASSIGNEES = ['Yash', 'Claude'];
 const API_BASE_URL = (window.__API_BASE_URL__ || '').replace(/\/+$/, '');
 const API_PREFIX =
   typeof window.__API_PREFIX__ === 'string'
@@ -107,17 +107,17 @@ function getProjectById(projectId) {
   return state.data.projects.find((p) => p.id === projectId) || null;
 }
 
-function ensureYashAssignee(list) {
+function ensureDefaultAssignees(list) {
   const normalized = Array.isArray(list)
     ? list.map((name) => (name || '').trim()).filter(Boolean)
     : [];
-  return [...new Set([DEFAULT_ASSIGNEE, ...normalized])];
+  return [...new Set([...DEFAULT_ASSIGNEES, ...normalized])];
 }
 
 function normalizeData(payload) {
   const projects = (Array.isArray(payload.projects) ? payload.projects : []).map((project) => ({
     ...project,
-    assignees: ensureYashAssignee(project.assignees),
+    assignees: ensureDefaultAssignees(project.assignees),
     repoUrl: project.repoUrl || '',
     demoUrl: project.demoUrl || ''
   }));
@@ -283,7 +283,7 @@ function fillProjectSelect(selectEl, selectedId) {
   selectEl.value = selectedId || fallback;
 }
 
-function fillTaskAssigneeSelect(projectId, selectedAssignee = DEFAULT_ASSIGNEE) {
+function fillTaskAssigneeSelect(projectId, selectedAssignee = DEFAULT_ASSIGNEES[0]) {
   const project = getProjectById(projectId);
   const names = [...new Set(project?.assignees || [])].sort();
 
@@ -310,8 +310,8 @@ function fillTaskAssigneeSelect(projectId, selectedAssignee = DEFAULT_ASSIGNEE) 
 
   if (selectedAssignee && [...names, ''].includes(selectedAssignee)) {
     els.taskAssignee.value = selectedAssignee;
-  } else if (names.includes(DEFAULT_ASSIGNEE)) {
-    els.taskAssignee.value = DEFAULT_ASSIGNEE;
+  } else if (names.includes(DEFAULT_ASSIGNEES[0])) {
+    els.taskAssignee.value = DEFAULT_ASSIGNEES[0];
   } else {
     els.taskAssignee.value = '';
   }
@@ -554,7 +554,7 @@ function openTaskModal(taskId = null, defaultStatus = 'To Do') {
     els.taskType.value = 'Task';
     els.taskTags.value = '';
     els.taskTimestamps.textContent = 'New task will get timestamps on save.';
-    fillTaskAssigneeSelect(els.taskProjectId.value || state.selectedProjectId || '', DEFAULT_ASSIGNEE);
+    fillTaskAssigneeSelect(els.taskProjectId.value || state.selectedProjectId || '', DEFAULT_ASSIGNEES[0]);
     els.deleteTaskBtn.classList.add('hidden');
   }
 
@@ -562,7 +562,7 @@ function openTaskModal(taskId = null, defaultStatus = 'To Do') {
     els.taskProjectId.value = state.selectedProjectId || state.data.projects[0]?.id || '';
   }
 
-  fillTaskAssigneeSelect(els.taskProjectId.value, task?.assignee || DEFAULT_ASSIGNEE);
+  fillTaskAssigneeSelect(els.taskProjectId.value, task?.assignee || DEFAULT_ASSIGNEES[0]);
   openModal(els.taskModal);
 }
 
@@ -581,7 +581,7 @@ async function handleTaskSubmit(event) {
     description: els.taskDescription.value.trim(),
     status: els.taskStatus.value,
     type: els.taskType.value,
-    assignee: (els.taskAssignee.value || DEFAULT_ASSIGNEE).trim(),
+    assignee: (els.taskAssignee.value || DEFAULT_ASSIGNEES[0]).trim(),
     tags: els.taskTags.value.split(',').map((v) => v.trim()).filter(Boolean)
   };
 
@@ -639,7 +639,7 @@ function openProjectModal(projectId = null) {
     els.projectName.value = project.name || '';
     els.projectDescription.value = project.description || '';
     els.projectColor.value = project.color || '#4c8dff';
-    els.projectAssignees.value = ensureYashAssignee(project.assignees).join(', ');
+    els.projectAssignees.value = ensureDefaultAssignees(project.assignees).join(', ');
     els.projectRepoUrl.value = project.repoUrl || '';
     els.projectDemoUrl.value = project.demoUrl || '';
     renderProjectColorPalette(project.color || '#4c8dff');
@@ -650,7 +650,7 @@ function openProjectModal(projectId = null) {
     els.projectName.value = '';
     els.projectDescription.value = '';
     els.projectColor.value = '#4c8dff';
-    els.projectAssignees.value = DEFAULT_ASSIGNEE;
+    els.projectAssignees.value = DEFAULT_ASSIGNEES.join(', ');
     els.projectRepoUrl.value = '';
     els.projectDemoUrl.value = '';
     renderProjectColorPalette('#4c8dff');
@@ -667,7 +667,7 @@ async function handleProjectSubmit(event) {
   const name = els.projectName.value.trim();
   const description = els.projectDescription.value.trim();
   const color = els.projectColor.value;
-  const assignees = ensureYashAssignee(els.projectAssignees.value.split(','));
+  const assignees = ensureDefaultAssignees(els.projectAssignees.value.split(','));
   const repoUrl = normalizeUrl(els.projectRepoUrl.value);
   const demoUrl = normalizeUrl(els.projectDemoUrl.value);
 
@@ -774,7 +774,7 @@ function wireEvents() {
   });
 
   els.taskProjectId.addEventListener('change', () => {
-    fillTaskAssigneeSelect(els.taskProjectId.value, DEFAULT_ASSIGNEE);
+    fillTaskAssigneeSelect(els.taskProjectId.value, DEFAULT_ASSIGNEES[0]);
   });
 
   els.taskForm.addEventListener('submit', handleTaskSubmit);

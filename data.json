@@ -6,7 +6,8 @@
       "description": "",
       "color": "#f43f5e",
       "assignees": [
-        "Yash"
+        "Yash",
+        "Claude"
       ],
       "repoUrl": "https://github.com/rogue-socket/agentic-runtime",
       "demoUrl": "",
@@ -18,7 +19,8 @@
       "description": "",
       "color": "#4c8dff",
       "assignees": [
-        "Yash"
+        "Yash",
+        "Claude"
       ],
       "repoUrl": "https://github.com/rogue-socket/closed_claw",
       "demoUrl": "",
@@ -30,7 +32,8 @@
       "description": "",
       "color": "#45b57a",
       "assignees": [
-        "Yash"
+        "Yash",
+        "Claude"
       ],
       "repoUrl": "https://github.com/rogue-socket/kayo",
       "demoUrl": "",
@@ -42,11 +45,25 @@
       "description": "",
       "color": "#84cc16",
       "assignees": [
-        "Yash"
+        "Yash",
+        "Claude"
       ],
       "repoUrl": "https://github.com/rogue-socket/PAM",
       "demoUrl": "",
       "createdDate": "2026-04-24T07:07:59.149Z"
+    },
+    {
+      "id": "proj_1777095423197_208436",
+      "name": "Kayo Tools",
+      "description": "",
+      "color": "#d946ef",
+      "assignees": [
+        "Yash",
+        "Claude"
+      ],
+      "repoUrl": "",
+      "demoUrl": "",
+      "createdDate": "2026-04-25T05:37:03.197Z"
     }
   ],
   "tasks": [
@@ -107,6 +124,18 @@
       "description": "",
       "status": "To Do",
       "type": "Task",
+      "assignee": "Yash",
+      "tags": []
+    },
+    {
+      "id": "task_1777098218656_434173",
+      "createdDate": "2026-04-25T06:23:38.655Z",
+      "updatedDate": "2026-04-25T06:23:43.604Z",
+      "projectId": "proj_1777014358214_58453",
+      "title": "Claude overview",
+      "description": "",
+      "status": "To Do",
+      "type": "Epic",
       "assignee": "Yash",
       "tags": []
     }
