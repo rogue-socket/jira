@@ -64,6 +64,32 @@
       "repoUrl": "",
       "demoUrl": "",
       "createdDate": "2026-04-25T05:37:03.197Z"
+    },
+    {
+      "id": "proj_1777107598156_125751",
+      "name": "Deepresearch",
+      "description": "",
+      "color": "#f97316",
+      "assignees": [
+        "Yash",
+        "Claude"
+      ],
+      "repoUrl": "https://github.com/rogue-socket/deepresearch",
+      "demoUrl": "",
+      "createdDate": "2026-04-25T08:59:58.156Z"
+    },
+    {
+      "id": "proj_1777119113203_413771",
+      "name": "Portfolio",
+      "description": "",
+      "color": "#eab308",
+      "assignees": [
+        "Yash",
+        "Claude"
+      ],
+      "repoUrl": "https://github.com/rogue-socket/portfolio",
+      "demoUrl": "",
+      "createdDate": "2026-04-25T12:11:53.203Z"
     }
   ],
   "tasks": [
@@ -79,7 +105,8 @@
       "tags": [],
       "assignees": [
         "Yash"
-      ]
+      ],
+      "archived": false
     },
     {
       "id": "task_1777014671786_130850",
@@ -93,7 +120,8 @@
       "tags": [],
       "assignees": [
         "Yash"
-      ]
+      ],
+      "archived": false
     },
     {
       "id": "task_1777014732166_361053",
@@ -107,7 +135,8 @@
       "tags": [],
       "assignees": [
         "Yash"
-      ]
+      ],
+      "archived": false
     },
     {
       "id": "task_1777014748032_448296",
@@ -121,34 +150,544 @@
       "tags": [],
       "assignees": [
         "Yash"
-      ]
+      ],
+      "archived": false
     },
     {
       "id": "task_1777014760352_214230",
       "createdDate": "2026-04-24T07:12:40.352Z",
-      "updatedDate": "2026-04-24T07:12:40.352Z",
+      "updatedDate": "2026-04-25T09:05:37.139Z",
       "projectId": "proj_1777014358214_58453",
       "title": "Validate claims",
       "description": "",
-      "status": "To Do",
+      "status": "In Progress",
       "type": "Task",
       "tags": [],
       "assignees": [
         "Yash"
-      ]
+      ],
+      "archived": false
     },
     {
       "id": "task_1777098218656_434173",
       "createdDate": "2026-04-25T06:23:38.655Z",
-      "updatedDate": "2026-04-25T06:23:43.604Z",
+      "updatedDate": "2026-04-25T09:05:42.756Z",
       "projectId": "proj_1777014358214_58453",
       "title": "Claude overview",
       "description": "",
-      "status": "To Do",
+      "status": "Done",
       "type": "Epic",
       "tags": [],
       "assignees": [
+        "Claude",
         "Yash"
+      ],
+      "archived": false
+    },
+    {
+      "id": "task_1777100632127_592133",
+      "createdDate": "2026-04-25T07:03:52.127Z",
+      "updatedDate": "2026-04-25T09:08:22.762Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "Add projects/trips",
+      "description": "Trip section for all expenses of a trip",
+      "status": "To Do",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": true,
+      "archivedDate": "2026-04-25T09:08:22.762Z"
+    },
+    {
+      "id": "task_1777100651371_581352",
+      "createdDate": "2026-04-25T07:04:11.371Z",
+      "updatedDate": "2026-04-25T09:02:52.643Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "edit preview",
+      "description": "",
+      "status": "Done",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false
+    },
+    {
+      "id": "task_1777100701860_574563",
+      "createdDate": "2026-04-25T07:05:01.860Z",
+      "updatedDate": "2026-04-25T09:02:59.194Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "add versions",
+      "description": "add versioning to all tools",
+      "status": "Done",
+      "type": "Task",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false
+    },
+    {
+      "id": "task_1777107615531_390077",
+      "createdDate": "2026-04-25T09:00:15.531Z",
+      "updatedDate": "2026-04-25T10:24:12.483Z",
+      "projectId": "proj_1777107598156_125751",
+      "title": "fix and make repo work",
+      "description": "",
+      "status": "Done",
+      "type": "Task",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false,
+      "completedDate": "2026-04-25T10:24:12.483Z"
+    },
+    {
+      "id": "task_1777107734722_630807",
+      "createdDate": "2026-04-25T09:02:14.722Z",
+      "updatedDate": "2026-04-25T10:24:09.906Z",
+      "projectId": "proj_1777107598156_125751",
+      "title": "eval configs",
+      "description": "",
+      "status": "Done",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false,
+      "completedDate": "2026-04-25T10:24:09.906Z"
+    },
+    {
+      "id": "task_1777107924355_728340",
+      "createdDate": "2026-04-25T09:05:24.355Z",
+      "updatedDate": "2026-04-25T09:21:04.246Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "archive for each project - Jira",
+      "description": "",
+      "status": "Done",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false
+    },
+    {
+      "id": "task_1777107966458_381976",
+      "createdDate": "2026-04-25T09:06:06.458Z",
+      "updatedDate": "2026-04-25T09:12:27.359Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "strike on the completed tasks - jira",
+      "description": "",
+      "status": "Done",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false
+    },
+    {
+      "id": "task_1777107995304_678207",
+      "createdDate": "2026-04-25T09:06:35.304Z",
+      "updatedDate": "2026-04-25T09:39:46.934Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "once tag create for a project, show it a checkbox - jira",
+      "description": "",
+      "status": "Done",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false
+    },
+    {
+      "id": "task_1777109034833_623237",
+      "createdDate": "2026-04-25T09:23:54.833Z",
+      "updatedDate": "2026-04-25T14:08:55.791Z",
+      "projectId": "proj_1777014415254_848713",
+      "title": "Claude overview",
+      "description": "",
+      "status": "Done",
+      "type": "Task",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false,
+      "completedDate": "2026-04-25T14:08:55.791Z"
+    },
+    {
+      "id": "task_1777109424510_897492",
+      "createdDate": "2026-04-25T09:30:24.510Z",
+      "updatedDate": "2026-04-25T10:23:29.879Z",
+      "projectId": "proj_1777107598156_125751",
+      "title": "remove any siemens mention",
+      "description": "",
+      "status": "In Review",
+      "type": "Bug",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false
+    },
+    {
+      "id": "task_1777109447835_832537",
+      "createdDate": "2026-04-25T09:30:47.834Z",
+      "updatedDate": "2026-04-25T14:09:07.158Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "tags are visible across projects",
+      "description": "",
+      "status": "Done",
+      "type": "Bug",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false,
+      "completedDate": "2026-04-25T14:09:07.158Z"
+    },
+    {
+      "id": "task_1777110116641_752126",
+      "createdDate": "2026-04-25T09:41:56.641Z",
+      "updatedDate": "2026-04-25T09:46:05.294Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "doing a back on jira tool sort of breaks it",
+      "description": "",
+      "status": "Testing",
+      "type": "Bug",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false
+    },
+    {
+      "id": "task_1777110164049_354333",
+      "createdDate": "2026-04-25T09:42:44.049Z",
+      "updatedDate": "2026-04-25T14:09:14.358Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "every project has a \"all projects\" check",
+      "description": "",
+      "status": "Done",
+      "type": "Bug",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false,
+      "completedDate": "2026-04-25T14:09:14.358Z"
+    },
+    {
+      "id": "task_1777110183960_751602",
+      "createdDate": "2026-04-25T09:43:03.960Z",
+      "updatedDate": "2026-04-25T10:10:23.173Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "make the task adding page more intuitive",
+      "description": "",
+      "status": "Done",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false,
+      "completedDate": "2026-04-25T10:10:23.173Z"
+    },
+    {
+      "id": "task_1777110195956_302148",
+      "createdDate": "2026-04-25T09:43:15.956Z",
+      "updatedDate": "2026-04-25T09:57:30.985Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "add time stamps and task tracking",
+      "description": "",
+      "status": "Done",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false,
+      "completedDate": "2026-04-25T09:57:30.985Z"
+    },
+    {
+      "id": "task_1777110554165_85823",
+      "createdDate": "2026-04-25T09:49:14.165Z",
+      "updatedDate": "2026-04-25T14:08:41.829Z",
+      "projectId": "proj_1777014358214_58453",
+      "title": "REDIRECTING",
+      "description": "",
+      "status": "In Progress",
+      "type": "Epic",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false
+    },
+    {
+      "id": "task_1777110607814_437021",
+      "createdDate": "2026-04-25T09:50:07.814Z",
+      "updatedDate": "2026-04-25T14:09:10.608Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "API management tool",
+      "description": "",
+      "status": "Done",
+      "type": "Epic",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "api-tool"
+      ],
+      "archived": false,
+      "completedDate": "2026-04-25T14:09:10.608Z"
+    },
+    {
+      "id": "task_1777110964205_245118",
+      "createdDate": "2026-04-25T09:56:04.205Z",
+      "updatedDate": "2026-04-25T10:06:09.554Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "sdiebar collapse",
+      "description": "",
+      "status": "Done",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false,
+      "completedDate": "2026-04-25T10:06:09.554Z"
+    },
+    {
+      "id": "task_1777111089258_737783",
+      "createdDate": "2026-04-25T09:58:09.258Z",
+      "updatedDate": "2026-04-25T10:05:59.727Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "github link icon",
+      "description": "",
+      "status": "Done",
+      "type": "Bug",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "jira"
+      ],
+      "archived": false,
+      "completedDate": "2026-04-25T10:05:59.727Z"
+    },
+    {
+      "id": "task_1777112443863_514915",
+      "createdDate": "2026-04-25T10:20:43.863Z",
+      "updatedDate": "2026-04-25T12:48:34.954Z",
+      "projectId": "proj_1777107598156_125751",
+      "title": "remove influence of code reviews",
+      "description": "",
+      "status": "Done",
+      "type": "Task",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false,
+      "completedDate": "2026-04-25T12:48:34.954Z"
+    },
+    {
+      "id": "task_1777112460541_627519",
+      "createdDate": "2026-04-25T10:21:00.541Z",
+      "updatedDate": "2026-04-25T10:21:00.541Z",
+      "projectId": "proj_1777107598156_125751",
+      "title": "create DFS and BFS research",
+      "description": "",
+      "status": "To Do",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false
+    },
+    {
+      "id": "task_1777112468408_584064",
+      "createdDate": "2026-04-25T10:21:08.408Z",
+      "updatedDate": "2026-04-25T10:24:16.195Z",
+      "projectId": "proj_1777107598156_125751",
+      "title": "fix report format",
+      "description": "",
+      "status": "In Progress",
+      "type": "Bug",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false
+    },
+    {
+      "id": "task_1777112488304_195997",
+      "createdDate": "2026-04-25T10:21:28.304Z",
+      "updatedDate": "2026-04-25T10:21:28.304Z",
+      "projectId": "proj_1777107598156_125751",
+      "title": "create parallelisation? weigh pros and cons",
+      "description": "",
+      "status": "To Do",
+      "type": "Task",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [],
+      "archived": false
+    },
+    {
+      "id": "task_1777117367344_742329",
+      "createdDate": "2026-04-25T11:42:47.344Z",
+      "updatedDate": "2026-04-25T12:06:30.562Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "system dashboard",
+      "description": "",
+      "status": "In Review",
+      "type": "Epic",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "system-dashboard"
+      ]
+    },
+    {
+      "id": "task_1777118803686_788016",
+      "createdDate": "2026-04-25T12:06:43.686Z",
+      "updatedDate": "2026-04-25T14:09:12.308Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "autoupdating stats",
+      "description": "",
+      "status": "Done",
+      "type": "Bug",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "system-dashboard"
+      ],
+      "completedDate": "2026-04-25T14:09:12.308Z"
+    },
+    {
+      "id": "task_1777118817990_375518",
+      "createdDate": "2026-04-25T12:06:57.990Z",
+      "updatedDate": "2026-04-25T14:09:22.053Z",
+      "projectId": "proj_1777095423197_208436",
+      "title": "resizing blocks",
+      "description": "",
+      "status": "Done",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "system-dashboard"
+      ],
+      "completedDate": "2026-04-25T14:09:22.053Z"
+    },
+    {
+      "id": "task_1777119129603_589872",
+      "createdDate": "2026-04-25T12:12:09.603Z",
+      "updatedDate": "2026-04-25T14:09:28.340Z",
+      "projectId": "proj_1777119113203_413771",
+      "title": "UI redesign",
+      "description": "",
+      "status": "In Progress",
+      "type": "Epic",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "ui"
+      ]
+    },
+    {
+      "id": "task_1777121472779_339618",
+      "createdDate": "2026-04-25T12:51:12.779Z",
+      "updatedDate": "2026-04-25T14:08:53.252Z",
+      "projectId": "proj_1777014415254_848713",
+      "title": "creating testing suite",
+      "description": "",
+      "status": "In Progress",
+      "type": "Feature",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "testing"
+      ]
+    },
+    {
+      "id": "task_1777121555458_154080",
+      "createdDate": "2026-04-25T12:52:35.458Z",
+      "updatedDate": "2026-04-25T12:52:35.458Z",
+      "projectId": "proj_1777014358214_58453",
+      "title": "redo test suite",
+      "description": "",
+      "status": "To Do",
+      "type": "Task",
+      "assignees": [
+        "Claude",
+        "Yash"
+      ],
+      "tags": [
+        "testing"
       ]
     }
   ]
