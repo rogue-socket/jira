@@ -6,6 +6,7 @@ const PORT = Number(process.env.PORT) || 3002;
 const HOST = '127.0.0.1';
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const APP_VERSION = JSON.parse(fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8')).version;
 const DATA_FILE = path.join(ROOT, 'data.json');
 const ALLOWED_ORIGIN = process.env.CORS_ORIGIN || '*';
 
@@ -98,7 +99,7 @@ function serveStatic(req, res) {
 
 const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/api/health') {
-    return sendJson(res, 200, { service: 'jira', status: 'ok', port: PORT });
+    return sendJson(res, 200, { service: 'jira', status: 'ok', version: APP_VERSION, port: PORT });
   }
 
   if (req.method === 'GET' && req.url === '/api/data') {
