@@ -76,8 +76,10 @@
       "description": "",
       "status": "In Review",
       "type": "Task",
-      "assignee": "Yash",
-      "tags": []
+      "tags": [],
+      "assignees": [
+        "Yash"
+      ]
     },
     {
       "id": "task_1777014671786_130850",
@@ -88,8 +90,10 @@
       "description": "",
       "status": "To Do",
       "type": "Feature",
-      "assignee": "Yash",
-      "tags": []
+      "tags": [],
+      "assignees": [
+        "Yash"
+      ]
     },
     {
       "id": "task_1777014732166_361053",
@@ -100,8 +104,10 @@
       "description": "",
       "status": "To Do",
       "type": "Task",
-      "assignee": "Yash",
-      "tags": []
+      "tags": [],
+      "assignees": [
+        "Yash"
+      ]
     },
     {
       "id": "task_1777014748032_448296",
@@ -112,8 +118,10 @@
       "description": "",
       "status": "To Do",
       "type": "Task",
-      "assignee": "Yash",
-      "tags": []
+      "tags": [],
+      "assignees": [
+        "Yash"
+      ]
     },
     {
       "id": "task_1777014760352_214230",
@@ -124,8 +132,10 @@
       "description": "",
       "status": "To Do",
       "type": "Task",
-      "assignee": "Yash",
-      "tags": []
+      "tags": [],
+      "assignees": [
+        "Yash"
+      ]
     },
     {
       "id": "task_1777098218656_434173",
@@ -136,8 +146,10 @@
       "description": "",
       "status": "To Do",
       "type": "Epic",
-      "assignee": "Yash",
-      "tags": []
+      "tags": [],
+      "assignees": [
+        "Yash"
+      ]
     }
   ]
 }

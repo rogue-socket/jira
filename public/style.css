@@ -550,3 +550,56 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.assignee-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  min-height: 38px;
+}
+
+.assignee-checkboxes label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+  user-select: none;
+}
+
+.assignee-checkboxes label:hover {
+  background: var(--panel-2);
+}
+
+.assignee-checkboxes label:has(input:checked) {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.assignee-checkboxes input[type=checkbox] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.assignee-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  background: rgba(90, 164, 255, 0.12);
+  border: 1px solid rgba(90, 164, 255, 0.3);
+  color: var(--muted);
+}

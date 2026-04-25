@@ -58,7 +58,7 @@ const els = {
   taskDescription: document.getElementById('taskDescription'),
   taskStatus: document.getElementById('taskStatus'),
   taskType: document.getElementById('taskType'),
-  taskAssignee: document.getElementById('taskAssignee'),
+  taskAssignees: document.getElementById('taskAssignees'),
   taskTags: document.getElementById('taskTags'),
   taskTimestamps: document.getElementById('taskTimestamps'),
   projectModal: document.getElementById('projectModal'),
@@ -125,6 +125,11 @@ function normalizeData(payload) {
   const tasks = (Array.isArray(payload.tasks) ? payload.tasks : []).map((task) => {
     const copy = { ...task };
     delete copy.priority;
+    // Migrate legacy single assignee to assignees array
+    if (!Array.isArray(copy.assignees)) {
+      copy.assignees = copy.assignee ? [copy.assignee] : [...DEFAULT_ASSIGNEES];
+    }
+    delete copy.assignee;
     return {
       ...copy,
       tags: Array.isArray(copy.tags) ? copy.tags : []
@@ -235,7 +240,7 @@ function getBoardTasks() {
       return hay.includes(search);
     })
     .filter((t) => !state.filters.type || t.type === state.filters.type)
-    .filter((t) => !state.filters.assignee || (t.assignee || '').toLowerCase() === state.filters.assignee.toLowerCase())
+    .filter((t) => !state.filters.assignee || (t.assignees || []).some((a) => a.toLowerCase() === state.filters.assignee.toLowerCase()))
     .filter((t) => !state.filters.status || t.status === state.filters.status);
 }
 
@@ -283,38 +288,27 @@ function fillProjectSelect(selectEl, selectedId) {
   selectEl.value = selectedId || fallback;
 }
 
-function fillTaskAssigneeSelect(projectId, selectedAssignee = DEFAULT_ASSIGNEES[0]) {
+function fillTaskAssigneeCheckboxes(projectId, selectedAssignees = [...DEFAULT_ASSIGNEES]) {
   const project = getProjectById(projectId);
   const names = [...new Set(project?.assignees || [])].sort();
+  const selected = Array.isArray(selectedAssignees) ? selectedAssignees : [selectedAssignees].filter(Boolean);
 
-  els.taskAssignee.innerHTML = '';
-
-  const unassigned = document.createElement('option');
-  unassigned.value = '';
-  unassigned.textContent = 'Unassigned';
-  els.taskAssignee.appendChild(unassigned);
+  els.taskAssignees.innerHTML = '';
 
   names.forEach((name) => {
-    const option = document.createElement('option');
-    option.value = name;
-    option.textContent = name;
-    els.taskAssignee.appendChild(option);
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = name;
+    cb.checked = selected.includes(name);
+    label.appendChild(cb);
+    label.appendChild(document.createTextNode(name));
+    els.taskAssignees.appendChild(label);
   });
+}
 
-  if (selectedAssignee && !names.includes(selectedAssignee)) {
-    const option = document.createElement('option');
-    option.value = selectedAssignee;
-    option.textContent = `${selectedAssignee} (legacy)`;
-    els.taskAssignee.appendChild(option);
-  }
-
-  if (selectedAssignee && [...names, ''].includes(selectedAssignee)) {
-    els.taskAssignee.value = selectedAssignee;
-  } else if (names.includes(DEFAULT_ASSIGNEES[0])) {
-    els.taskAssignee.value = DEFAULT_ASSIGNEES[0];
-  } else {
-    els.taskAssignee.value = '';
-  }
+function getSelectedTaskAssignees() {
+  return [...els.taskAssignees.querySelectorAll('input[type=checkbox]:checked')].map((cb) => cb.value);
 }
 
 function renderProjectSidebar() {
@@ -452,7 +446,7 @@ function taskCardMarkup(task) {
       <div class="card-title">${escapeHtml(task.title)}</div>
       <div class="card-meta">
         <span class="badge type-badge">${escapeHtml(icon)} ${escapeHtml(task.type || 'Task')}</span>
-        <span>@${escapeHtml(task.assignee || 'Unassigned')}</span>
+        <span>${(task.assignees || []).length > 0 ? task.assignees.map((a) => '<span class="assignee-chip">@' + escapeHtml(a) + '</span>').join(' ') : '<span class="assignee-chip">Unassigned</span>'}</span>
         ${showProjectChip ? `<span class="project-chip" style="--chip-color:${escapeHtml(projectColor)};">${escapeHtml(project?.name || 'Project')}</span>` : ''}
       </div>
     </article>
@@ -543,7 +537,7 @@ function openTaskModal(taskId = null, defaultStatus = 'To Do') {
     els.taskType.value = task.type || 'Task';
     els.taskTags.value = Array.isArray(task.tags) ? task.tags.join(', ') : '';
     els.taskTimestamps.innerHTML = `Created: ${shortDate(task.createdDate)}<br/>Updated: ${shortDate(task.updatedDate)}`;
-    fillTaskAssigneeSelect(task.projectId, task.assignee || '');
+    fillTaskAssigneeCheckboxes(task.projectId, task.assignees || []);
     els.deleteTaskBtn.classList.remove('hidden');
   } else {
     els.taskModalTitle.textContent = '＋ Task';
@@ -554,7 +548,7 @@ function openTaskModal(taskId = null, defaultStatus = 'To Do') {
     els.taskType.value = 'Task';
     els.taskTags.value = '';
     els.taskTimestamps.textContent = 'New task will get timestamps on save.';
-    fillTaskAssigneeSelect(els.taskProjectId.value || state.selectedProjectId || '', DEFAULT_ASSIGNEES[0]);
+    fillTaskAssigneeCheckboxes(els.taskProjectId.value || state.selectedProjectId || '', [...DEFAULT_ASSIGNEES]);
     els.deleteTaskBtn.classList.add('hidden');
   }
 
@@ -562,7 +556,7 @@ function openTaskModal(taskId = null, defaultStatus = 'To Do') {
     els.taskProjectId.value = state.selectedProjectId || state.data.projects[0]?.id || '';
   }
 
-  fillTaskAssigneeSelect(els.taskProjectId.value, task?.assignee || DEFAULT_ASSIGNEES[0]);
+  fillTaskAssigneeCheckboxes(els.taskProjectId.value, task?.assignees || [...DEFAULT_ASSIGNEES]);
   openModal(els.taskModal);
 }
 
@@ -581,7 +575,7 @@ async function handleTaskSubmit(event) {
     description: els.taskDescription.value.trim(),
     status: els.taskStatus.value,
     type: els.taskType.value,
-    assignee: (els.taskAssignee.value || DEFAULT_ASSIGNEES[0]).trim(),
+    assignees: getSelectedTaskAssignees(),
     tags: els.taskTags.value.split(',').map((v) => v.trim()).filter(Boolean)
   };
 
@@ -774,7 +768,7 @@ function wireEvents() {
   });
 
   els.taskProjectId.addEventListener('change', () => {
-    fillTaskAssigneeSelect(els.taskProjectId.value, DEFAULT_ASSIGNEES[0]);
+    fillTaskAssigneeCheckboxes(els.taskProjectId.value, [...DEFAULT_ASSIGNEES]);
   });
 
   els.taskForm.addEventListener('submit', handleTaskSubmit);
